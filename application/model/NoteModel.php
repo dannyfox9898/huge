@@ -12,14 +12,26 @@ class NoteModel
      */
     public static function getAllNotes()
     {
-        $database = DatabaseFactory::getFactory()->getConnection();
+        $database = DatabaseFactoryMySQLI::getFactory()->getConnection();
 
-        $sql = "SELECT user_id, note_id, note_text FROM notes WHERE user_id = :user_id";
-        $query = $database->prepare($sql);
-        $query->execute(array(':user_id' => Session::get('user_id')));
+        $sql = "CALL get_all_notes(?)";
+        $stmt = $database->prepare($sql);
 
-        // fetchAll() is the PDO method that gets all result rows
-        return $query->fetchAll();
+        $userId = (int) Session::get('user_id');
+        $stmt->bind_param('i', $userId);
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+
+        $notes = [];
+        while ($row = $result->fetch_object()) {
+        $notes[] = $row;
+        }
+
+        $stmt->free_result();
+        $stmt->close();
+        
+        return $notes;
     }
 
     /**

@@ -15,7 +15,17 @@
             <input type="text" name="user_email_repeat" placeholder="repeat email address (to prevent typos)" required />
             <input type="password" name="user_password_new" pattern=".{6,}" placeholder="Password (6+ characters)" required autocomplete="off" />
             <input type="password" name="user_password_repeat" pattern=".{6,}" required placeholder="Repeat your password" autocomplete="off" />
-
+            <br>
+            <label for="user_account_type">Rolle / Gruppe:</label>
+                <select id="user_account_type" name="user_account_type" required>
+                <?php foreach ($this->roles as $role) { ?>
+                <option value="<?php echo (int)$role->rollen_id; ?>"
+                    <?php if ((int)$role->rollen_id === 2) { echo ' selected="selected"'; } ?>>
+                    <?php echo htmlspecialchars($role->rollen_name, ENT_QUOTES, 'UTF-8'); ?>
+                </option>
+                <?php } ?>
+                </select>
+                <br><br>
             <input type="submit" value="Register" />
         </form>
     </div>

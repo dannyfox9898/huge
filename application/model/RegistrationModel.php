@@ -21,6 +21,21 @@ class RegistrationModel
         $user_email_repeat = strip_tags(Request::post('user_email_repeat'));
         $user_password_new = Request::post('user_password_new');
         $user_password_repeat = Request::post('user_password_repeat');
+        $user_account_type = (int) Request::post('user_account_type');
+
+        $roles = UserModel::getAllRoles();
+        $role_exists = false;
+        foreach ($roles as $role) {
+            if ((int) $role->rollen_id === $user_account_type) {
+                $role_exists = true;
+                break;
+            }
+        }
+
+        if (!$role_exists) {
+            Session::add('feedback_negative', Text::get('FEEDBACK_ACCOUNT_CREATION_FAILED'));
+            return false;
+        }
 
         // stop registration flow if registrationInputValidation() returns false (= anything breaks the input check rules)
         // $validation_result = self::registrationInputValidation(Request::post('captcha'), $user_name, $user_password_new, $user_password_repeat, $user_email, $user_email_repeat);
@@ -54,7 +69,7 @@ class RegistrationModel
         $user_activation_hash = bin2hex(random_bytes(40));
 
         // write user data to database
-        if (!self::writeNewUserToDatabase($user_name, $user_password_hash, $user_email, time(), $user_activation_hash)) {
+        if (!self::writeNewUserToDatabase($user_name, $user_password_hash, $user_email, time(), $user_activation_hash, $user_account_type)) {
             Session::add('feedback_negative', Text::get('FEEDBACK_ACCOUNT_CREATION_FAILED'));
             return false; // no reason not to return false here
         }
@@ -196,17 +211,18 @@ class RegistrationModel
      * @param $user_password_hash
      * @param $user_email
      * @param $user_creation_timestamp
-     * @param $user_activation_hash
+      * @param $user_activation_hash
+      * @param $user_account_type
      *
      * @return bool
      */
-    public static function writeNewUserToDatabase($user_name, $user_password_hash, $user_email, $user_creation_timestamp, $user_activation_hash)
+    public static function writeNewUserToDatabase($user_name, $user_password_hash, $user_email, $user_creation_timestamp, $user_activation_hash, $user_account_type)
     {
         $database = DatabaseFactory::getFactory()->getConnection();
 
         // write new users data into database
-        $sql = "INSERT INTO users (user_name, user_password_hash, user_email, user_creation_timestamp, user_activation_hash, user_provider_type, user_active)
-                    VALUES (:user_name, :user_password_hash, :user_email, :user_creation_timestamp, :user_activation_hash, :user_provider_type, :user_active)";
+        $sql = "INSERT INTO users (user_name, user_password_hash, user_email, user_creation_timestamp, user_activation_hash, user_provider_type, user_active, user_account_type)
+                    VALUES (:user_name, :user_password_hash, :user_email, :user_creation_timestamp, :user_activation_hash, :user_provider_type, :user_active, :user_account_type)";
         $query = $database->prepare($sql);
         $query->execute(array(':user_name' => $user_name,
                               ':user_password_hash' => $user_password_hash,
@@ -214,7 +230,9 @@ class RegistrationModel
                               ':user_creation_timestamp' => $user_creation_timestamp,
                               ':user_activation_hash' => $user_activation_hash,
                               ':user_provider_type' => 'DEFAULT',
-                              ':user_active' => 1));
+                              ':user_active' => 1,
+                              ':user_account_type'      => (int)$user_account_type
+                              ));
         $count =  $query->rowCount();
         if ($count == 1) {
             return true;

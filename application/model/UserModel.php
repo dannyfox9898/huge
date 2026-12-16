@@ -340,4 +340,54 @@ class UserModel
         // return one row (we only have one result or nothing)
         return $query->fetch();
     }
+
+    public static function getAllRoles()
+{
+    $database = DatabaseFactory::getFactory()->getConnection();
+    $sql = "SELECT rollen_id, rollen_name FROM rollen ORDER BY rollen_id ASC";
+    $query = $database->prepare($sql);
+    $query->execute();
+    return $query->fetchAll();
+}
+
+public static function getAllUsersWithRoles()
+{
+    $database = DatabaseFactory::getFactory()->getConnection();
+    $sql = "SELECT u.user_id, u.user_name, u.user_email, u.user_active, u.user_account_type, r.rollen_name
+            FROM users u
+            LEFT JOIN rollen r ON u.user_account_type = r.rollen_id
+            ORDER BY u.user_id ASC";
+    $query = $database->prepare($sql);
+    $query->execute();
+    return $query->fetchAll();
+}
+
+public static function updateUserRole($user_id, $rollen_id)
+{
+    $user_id = (int)$user_id;
+    $rollen_id = (int)$rollen_id;
+
+    if ($user_id <= 0 || $rollen_id <= 0) {
+        return false;
+    }
+
+    $database = DatabaseFactory::getFactory()->getConnection();
+
+    $check = $database->prepare("SELECT rollen_id FROM rollen WHERE rollen_id = :rollen_id LIMIT 1");
+    $check->execute(array(':rollen_id' => $rollen_id));
+    if (!$check->fetch()) {
+        Session::add('feedback_negative', 'Ausgewählte Rolle existiert nicht.');
+        return false;
+    }
+
+    $sql = "UPDATE users SET user_account_type = :rollen_id WHERE user_id = :user_id LIMIT 1";
+    $query = $database->prepare($sql);
+    $query->execute(array(
+        ':rollen_id' => $rollen_id,
+        ':user_id'   => $user_id
+    ));
+
+    return true;
+}
+
 }

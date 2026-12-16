@@ -49,6 +49,18 @@
                                 <input type="submit" />
                             </td>
                         </form>
+                        <form method="post" action="<?php echo Config::get('URL'); ?>admin/updateRole">
+                        <input type="hidden" name="user_id" value="<?php echo (int)$user->user_id; ?>" />
+                            <select name="user_account_type">
+                            <?php foreach ($this->roles as $role) { ?>
+                            <option value="<?php echo (int)$role->rollen_id; ?>"
+                                <?php if ((int)$user->user_account_type === (int)$role->rollen_id) { echo ' selected="selected"'; } ?>>
+                                <?php echo htmlspecialchars($role->rollen_name, ENT_QUOTES, 'UTF-8'); ?>
+                            </option>
+                            <?php } ?>
+                            </select>
+                                <button type="submit">Speichern</button>
+                        </form>
                     </tr>
                 <?php } ?>
             </table>

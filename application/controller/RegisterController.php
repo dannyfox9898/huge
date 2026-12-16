@@ -22,11 +22,13 @@ class RegisterController extends Controller
      */
     public function index()
     {
-        if (!Session::userIsLoggedIn() || (int)Session::get('user_account_type') !== 7) {
-            Redirect::home();
-        } else {
-            $this->View->render('register/index');
-        }
+    if (!Session::userIsLoggedIn() || (int)Session::get('user_account_type') !== 7) {
+        Redirect::home();
+        return;
+    }
+
+    $this->View->roles = UserModel::getAllRoles();
+    $this->View->render('register/index');
     }
 
     /**

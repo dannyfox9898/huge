@@ -19,9 +19,23 @@ class AdminController extends Controller
      */
     public function index()
     {
-        $this->View->render('admin/index', array(
-                'users' => UserModel::getPublicProfilesOfAllUsers())
-        );
+        $this->View->users = UserModel::getAllUsersWithRoles();
+        $this->View->roles = UserModel::getAllRoles();
+        $this->View->render('admin/index');
+    }
+
+    public function updateRole()
+    {
+        $user_id   = Request::post('user_id');
+        $rollen_id = Request::post('user_account_type');
+
+        if (UserModel::updateUserRole($user_id, $rollen_id)) {
+            Session::add('feedback_positive', 'Rolle wurde aktualisiert.');
+        } else {
+            Session::add('feedback_negative', 'Rolle konnte nicht aktualisiert werden.');
+        }
+
+        Redirect::to('admin');
     }
 
     public function actionAccountSettings()
@@ -32,4 +46,7 @@ class AdminController extends Controller
 
         Redirect::to("admin");
     }
+
+
+
 }
