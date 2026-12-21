@@ -353,13 +353,29 @@ class UserModel
 public static function getAllUsersWithRoles()
 {
     $database = DatabaseFactory::getFactory()->getConnection();
-    $sql = "SELECT u.user_id, u.user_name, u.user_email, u.user_active, u.user_account_type, r.rollen_name
+
+    $sql = "SELECT u.user_id, u.user_name, u.user_email, u.user_active,
+                   u.user_has_avatar, u.user_deleted, u.user_suspension_timestamp,
+                   u.user_account_type, r.rollen_name
             FROM users u
             LEFT JOIN rollen r ON u.user_account_type = r.rollen_id
             ORDER BY u.user_id ASC";
     $query = $database->prepare($sql);
     $query->execute();
-    return $query->fetchAll();
+
+    $users = $query->fetchAll();
+
+    foreach ($users as $user) {
+        if (Config::get('USE_GRAVATAR')) {
+            $user->user_avatar_link = AvatarModel::getGravatarLinkByEmail($user->user_email);
+        } else {
+            $user->user_avatar_link = AvatarModel::getPublicAvatarFilePathOfUser(
+                $user->user_has_avatar, $user->user_id
+            );
+        }
+    }
+
+    return $users;
 }
 
 public static function updateUserRole($user_id, $rollen_id)

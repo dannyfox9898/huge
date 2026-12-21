@@ -35,7 +35,12 @@ class AdminController extends Controller
             Session::add('feedback_negative', 'Rolle konnte nicht aktualisiert werden.');
         }
 
-        Redirect::to('admin');
+        $return_to = Request::post('return_to');
+        if ($return_to !== 'profile/index' && $return_to !== 'admin') {
+            $return_to = 'admin';
+        }
+
+        Redirect::to($return_to);
     }
 
     public function actionAccountSettings()
