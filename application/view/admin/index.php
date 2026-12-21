@@ -57,14 +57,14 @@
                                 <button type="submit">Speichern</button>
                             </form>
                         </td>
-                        <form action="<?= config::get("URL"); ?>admin/actionAccountSettings" method="post">
-                            <td><input type="number" name="suspension" /></td>
-                            <td><input type="checkbox" name="softDelete" <?php if ($user->user_deleted) { ?> checked <?php } ?> /></td>
-                            <td>
-                                <input type="hidden" name="user_id" value="<?= $user->user_id; ?>" />
-                                <input type="submit" />
-                            </td>
-                        </form>
+                        <td>
+                            <form id="account-settings-<?= (int)$user->user_id; ?>" action="<?= Config::get('URL'); ?>admin/actionAccountSettings" method="post">
+                                <input type="hidden" name="user_id" value="<?= (int)$user->user_id; ?>" />
+                            </form>
+                            <input type="number" name="suspension" form="account-settings-<?= (int)$user->user_id; ?>" />
+                        </td>
+                        <td><input type="checkbox" name="softDelete" form="account-settings-<?= (int)$user->user_id; ?>" <?php if ($user->user_deleted) { ?> checked <?php } ?> /></td>
+                        <td><input type="submit" form="account-settings-<?= (int)$user->user_id; ?>" value="Submit" /></td>
                     </tr>
                 <?php } ?>
             </table>
