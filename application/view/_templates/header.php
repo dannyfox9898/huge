@@ -32,6 +32,9 @@
                 <li <?php if (View::checkForActiveController($filename, "note")) { echo ' class="active" '; } ?> >
                     <a href="<?php echo Config::get('URL'); ?>note/index">My Notes</a>
                 </li>
+                <li <?php if (View::checkForActiveController($filename, "messenger")) { echo ' class="active" '; } ?> >
+                    <a href="<?php echo Config::get('URL'); ?>messenger/index">Messenger</a>
+                </li>
                 <?php if ((int)Session::get('user_account_type') === 7) { ?>
                 <li <?php if (View::checkForActiveControllerAndAction($filename, "register/index")) { echo ' class="active" '; } ?> >
                     <a href="<?php echo Config::get('URL'); ?>register/index">Register</a>
